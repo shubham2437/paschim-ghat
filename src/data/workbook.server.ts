@@ -1,7 +1,7 @@
 import 'server-only';
 import path from 'node:path';
 import fs from 'node:fs';
-import { parseXlsx } from '@/data/xlsx-reader.server';
+import { parseXlsx, type SheetPicture } from '@/data/xlsx-reader.server';
 import { getGoogleAccessToken, isServiceAccountConfigured } from '@/lib/server/google-service-account';
 
 /**
@@ -44,7 +44,8 @@ const REFRESH_INTERVAL_MS = 15 * 1000; // cached copy is stale after 15s once a 
 const FORCE_MIN_AGE_MS = 5 * 1000; // a forced refresh is skipped if the copy is younger than this
 const ERROR_RETRY_INTERVAL_MS = 20 * 1000; // 20s while we've never had a successful load
 const FETCH_RETRIES = 3;
-const FETCH_TIMEOUT_MS = 12_000;
+// The catalogue Sheet can carry full-size product photos, so the download can be tens of MB.
+const FETCH_TIMEOUT_MS = 90_000;
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 function extractSheetId(url: string | undefined): string | undefined {
@@ -60,6 +61,7 @@ export type SheetRow = Record<string, string>;
 interface CachedWorkbook {
   sheets: Record<string, SheetRow[]>;
   grids: Record<string, string[][]>;
+  pictures: Record<string, SheetPicture[]>;
   loadedAt: number;
   version: number;
   source: 'local' | 'remote' | 'empty';
@@ -112,8 +114,19 @@ async function fetchOnce(): Promise<Buffer> {
   if (isServiceAccountConfigured() && SHEET_ID) {
     const token = await getGoogleAccessToken();
     if (!token) throw new Error('Failed to obtain a Google access token for the service account');
-    const url = `https://www.googleapis.com/drive/v3/files/${SHEET_ID}/export?mimeType=${encodeURIComponent(XLSX_MIME)}`;
-    return fetchWithTimeout(url, { Authorization: `Bearer ${token}` });
+    const base = `https://www.googleapis.com/drive/v3/files/${SHEET_ID}`;
+    const headers = { Authorization: `Bearer ${token}` };
+    try {
+      // Native Google Sheets: export them as .xlsx.
+      return await fetchWithTimeout(`${base}/export?mimeType=${encodeURIComponent(XLSX_MIME)}`, headers);
+    } catch (err) {
+      // An uploaded .xlsx file can't be exported (Drive returns 403); download the file itself.
+      try {
+        return await fetchWithTimeout(`${base}?alt=media`, headers);
+      } catch {
+        throw err;
+      }
+    }
   }
   if (PUBLIC_URL) {
     // PUBLIC_URL is a fixed server-side env var, never client input — no SSRF risk.
@@ -150,12 +163,20 @@ function toWorkbook(buf: Buffer, source: CachedWorkbook['source'], prev: CachedW
   const parsed = parseXlsx(buf);
   const sheets = cleanSheets(parsed.sheets);
   const grids = cleanGrids(parsed.grids);
+  const pictures = parsed.pictures;
+  // Pictures are part of the content too: a changed picture must bump the version.
+  const picFingerprint = (p: Record<string, SheetPicture[]>) =>
+    JSON.stringify(Object.entries(p).map(([k, v]) => [k, v.map((x) => [x.row, x.col, x.data.length])]));
   // Only bump the version when the content actually changed, so derived
   // caches and polling clients can cheaply tell "nothing new".
-  const unchanged = !!prev && JSON.stringify(prev.grids) === JSON.stringify(grids);
+  const unchanged =
+    !!prev &&
+    JSON.stringify(prev.grids) === JSON.stringify(grids) &&
+    picFingerprint(prev.pictures ?? {}) === picFingerprint(pictures);
   return {
     sheets,
     grids,
+    pictures,
     loadedAt: Date.now(),
     version: unchanged ? prev.version : (prev?.version ?? 0) + 1,
     source,
@@ -222,7 +243,7 @@ async function initialLoad(): Promise<CachedWorkbook> {
       '[catalogue] initial load from the Sheet failed — serving an empty catalogue until it recovers:',
       err
     );
-    return { sheets: {}, grids: {}, loadedAt: Date.now(), version: 1, source: 'empty' };
+    return { sheets: {}, grids: {}, pictures: {}, loadedAt: Date.now(), version: 1, source: 'empty' };
   }
 }
 
@@ -257,6 +278,12 @@ export async function getSheet(name: string): Promise<SheetRow[]> {
 export async function getGrid(name: string): Promise<string[][]> {
   const wb = await ensureWorkbook();
   return wb.grids[name] ?? [];
+}
+
+/** Pictures placed on a tab, anchored to grid rows/columns. */
+export async function getPictures(name: string): Promise<SheetPicture[]> {
+  const wb = await ensureWorkbook();
+  return wb.pictures[name] ?? [];
 }
 
 /** Bumps whenever the underlying workbook data changes — derived caches

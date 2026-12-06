@@ -41,7 +41,7 @@ export default async function HomePage() {
               name: p.name,
               ...(p.desc && { description: p.desc }),
               category: p.catName,
-              image: `${site}/art?kind=${p.art}&seed=${p.seed}&w=520&h=400`,
+              image: p.image ? new URL(p.image, site).toString() : `${site}/art?kind=${p.art}&seed=${p.seed}&w=520&h=400`,
               brand: { '@type': 'Brand', name: settings.brand_name },
               ...(prices.length && {
                 offers: {

@@ -1,5 +1,6 @@
 import 'server-only';
 import { inflateRawSync } from 'node:zlib';
+import path from 'node:path';
 
 /**
  * A tiny, dependency-free .xlsx (OOXML) reader, purpose-built for reading
@@ -135,6 +136,74 @@ function parseSheetRows(xml: string, sharedStrings: string[]): string[][] {
   return rows;
 }
 
+/** A picture placed on a sheet, anchored to a 0-based grid row and column. */
+export interface SheetPicture {
+  row: number;
+  col: number;
+  type: string;
+  data: Buffer;
+}
+
+interface PartRel {
+  id: string;
+  type: string;
+  target: string;
+}
+
+function resolvePart(fromPart: string, target: string): string {
+  if (target.startsWith('/')) return target.replace(/^\/+/, '');
+  return path.posix.normalize(path.posix.join(path.posix.dirname(fromPart), target));
+}
+
+function relsFor(files: Map<string, Buffer>, part: string): PartRel[] {
+  const relPath = path.posix.join(path.posix.dirname(part), '_rels', path.posix.basename(part) + '.rels');
+  const xml = files.get(relPath)?.toString('utf8') ?? '';
+  const out: PartRel[] = [];
+  for (const m of xml.matchAll(/<Relationship\b[^>]*>/g)) {
+    const tag = m[0];
+    const id = tag.match(/Id="([^"]+)"/)?.[1];
+    const type = tag.match(/Type="([^"]+)"/)?.[1] ?? '';
+    const target = tag.match(/Target="([^"]+)"/)?.[1];
+    if (id && target) out.push({ id, type, target });
+  }
+  return out;
+}
+
+function mimeFor(partPath: string): string {
+  const ext = path.posix.extname(partPath).toLowerCase();
+  if (ext === '.png') return 'image/png';
+  if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';
+  if (ext === '.gif') return 'image/gif';
+  if (ext === '.webp') return 'image/webp';
+  return 'application/octet-stream';
+}
+
+/** Pictures floating on a sheet ("Insert image"): each drawing anchor gives
+ * the cell it sits on and the image it shows. */
+function readPictures(files: Map<string, Buffer>, sheetPart: string): SheetPicture[] {
+  const drawingRel = relsFor(files, sheetPart).find((r) => r.type.endsWith('/drawing'));
+  if (!drawingRel) return [];
+  const drawingPart = resolvePart(sheetPart, drawingRel.target);
+  const drawingXml = files.get(drawingPart)?.toString('utf8');
+  if (!drawingXml) return [];
+  const imageTargets = new Map(relsFor(files, drawingPart).map((r) => [r.id, r.target]));
+
+  const out: SheetPicture[] = [];
+  for (const m of drawingXml.matchAll(/<(?:xdr:)?(twoCellAnchor|oneCellAnchor)\b[\s\S]*?<\/(?:xdr:)?\1>/g)) {
+    const block = m[0];
+    const from = block.match(/<(?:xdr:)?from>\s*<(?:xdr:)?col>(\d+)<\/(?:xdr:)?col>[\s\S]*?<(?:xdr:)?row>(\d+)<\/(?:xdr:)?row>/);
+    const embed = block.match(/r:embed="([^"]+)"/)?.[1];
+    if (!from || !embed) continue;
+    const target = imageTargets.get(embed);
+    if (!target) continue;
+    const mediaPart = resolvePart(drawingPart, target);
+    const data = files.get(mediaPart);
+    if (!data) continue;
+    out.push({ row: Number(from[2]), col: Number(from[1]), type: mimeFor(mediaPart), data });
+  }
+  return out;
+}
+
 export interface XlsxWorkbook {
   /** sheetName -> rows-as-objects, keyed by the header row (row 0) */
   sheets: Record<string, Record<string, string>[]>;
@@ -142,6 +211,8 @@ export interface XlsxWorkbook {
    * For tabs whose header is not on the first row (e.g. a title/instruction
    * banner above the table) — the caller locates the header itself. */
   grids: Record<string, string[][]>;
+  /** sheetName -> pictures placed on that sheet. */
+  pictures: Record<string, SheetPicture[]>;
 }
 
 export function parseXlsx(buf: Buffer): XlsxWorkbook {
@@ -165,6 +236,7 @@ export function parseXlsx(buf: Buffer): XlsxWorkbook {
   const sheetTags = workbookXml.match(/<sheet\b[^>]*\/?>/g) ?? [];
   const sheets: Record<string, Record<string, string>[]> = {};
   const grids: Record<string, string[][]> = {};
+  const pictures: Record<string, SheetPicture[]> = {};
 
   for (const tag of sheetTags) {
     const rawName = tag.match(/name="([^"]+)"/)?.[1];
@@ -178,6 +250,7 @@ export function parseXlsx(buf: Buffer): XlsxWorkbook {
 
     const rows = parseSheetRows(sheetXml, sharedStrings);
     grids[name] = rows.map((row) => Array.from(row, (cell) => cell ?? ''));
+    pictures[name] = readPictures(files, 'xl/' + target);
     if (!rows.length) {
       sheets[name] = [];
       continue;
@@ -198,5 +271,5 @@ export function parseXlsx(buf: Buffer): XlsxWorkbook {
     sheets[name] = objects;
   }
 
-  return { sheets, grids };
+  return { sheets, grids, pictures };
 }

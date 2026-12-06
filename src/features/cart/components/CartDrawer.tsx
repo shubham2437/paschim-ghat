@@ -149,7 +149,7 @@ export function CartDrawer() {
           list.map((line) => (
             <div className="citem" key={line.key}>
               <div className="th">
-                <ProductArt kind={line.art} seed={line.seed} w={140} h={110} />
+                <ProductArt kind={line.art} seed={line.seed} w={140} h={110} image={line.image} alt={line.name} />
               </div>
               <div>
                 <b>{line.name}</b>

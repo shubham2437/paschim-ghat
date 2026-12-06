@@ -70,7 +70,7 @@ export function SearchBar() {
               }}
             >
               <span className="thumb">
-                <ProductArt kind={p.art} seed={p.seed} w={80} h={80} />
+                <ProductArt kind={p.art} seed={p.seed} w={80} h={80} image={p.image} alt={p.name} />
               </span>
               <span>
                 <b>{p.name}</b>

@@ -15,6 +15,7 @@ export interface CartLine {
   qty: number;
   seed: number;
   art: ArtKind;
+  image?: string;
 }
 
 /** Keyed by product + pack (not by position), so a basket survives rows
@@ -52,6 +53,7 @@ export const useCartStore = create<CartState>((set) => ({
           qty: nextQty,
           seed: product.seed,
           art: product.art,
+          image: product.image,
         };
       }
       return { lines };

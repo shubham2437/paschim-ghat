@@ -20,7 +20,7 @@ export function ContactBand() {
           <button className="btn btn-gold" onClick={openWaModal}>✆ WhatsApp us</button>
           {phone && (
             <a
-              className="btn btn-ghost-light"
+              className="btn btn-ghost"
               href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
             >
               ☎ {phone}

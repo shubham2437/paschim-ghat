@@ -6,41 +6,30 @@ import { useCatalogData } from '@/features/catalog/hooks/useCatalogData';
 import { useCatalogFilterStore } from '@/features/catalog/store/catalog-filter-store';
 import type { SiteSettings } from '@/types/site-content';
 
-const DEFAULT_ADDRESS = '5/376A, South Vavanoor Post, Koottanad, Palakkad District, Kerala 679533';
-const DEFAULT_EMAIL = 'pachimghat@gmail.com';
-
 export function Footer({ settings }: { settings: SiteSettings }) {
   const openWaModal = useUiStore((s) => s.openWaModal);
   const setCategory = useCatalogFilterStore((s) => s.setCategory);
   const { data } = useCatalogData();
-  const email = settings.email || DEFAULT_EMAIL;
-  const legal = [
-    settings.fssai && `FSSAI Lic. ${settings.fssai}`,
-    settings.gstin && `GSTIN ${settings.gstin}`,
-    settings.address || DEFAULT_ADDRESS,
-  ].filter(Boolean) as string[];
+
+  const telHref = settings.phone ? `tel:${settings.phone.replace(/[^0-9+]/g, '')}` : null;
+  const waDigits = (settings.whatsapp || settings.phone || '').replace(/[^0-9]/g, '');
 
   return (
     <footer>
       <div className="jaali" />
       <div className="wrap">
         <div className="f-grid">
-          <div>
-            <div className="logo" style={{ marginBottom: 12 }}>
-              <BrandLogo alt={`${settings.brand_name} logo`} />
-              <span className="logo-tx" style={{ color: '#F3E7CE' }}>
-                <b>{settings.brand_name}</b>
-                <small style={{ color: '#9A8E7B' }}>{settings.brand_sub}</small>
-              </span>
+          {/* Brand + company summary */}
+          <div className="f-brand">
+            <div className="logo" style={{ marginBottom: 14 }}>
+              <BrandLogo alt={`${settings.brand_name} logo`} src="/pachimghat_wordmark_tagline.svg" width={940} height={235} />
             </div>
-            {legal.length > 0 && (
-              <p style={{ fontSize: 12, marginTop: 12, color: '#8E8271' }}>
-                {legal.map((line) => (
-                  <span key={line} style={{ display: 'block' }}>{line}</span>
-                ))}
-              </p>
-            )}
+            <p className="f-desc">
+              Dry fruits, spices, coffee, tea and oils sourced from the Western Ghats. Retail and bulk orders welcome.
+            </p>
           </div>
+
+          {/* Shop */}
           <div>
             <h5>Shop</h5>
             <a href="#shop" onClick={() => setCategory('all')}>All Products</a>
@@ -48,8 +37,10 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               <a key={c.k} href="#shop" onClick={() => setCategory(c.k)}>{c.n}</a>
             ))}
           </div>
+
+          {/* Business & help */}
           <div>
-            <h5>Help</h5>
+            <h5>Business &amp; help</h5>
             <a href="/api/price-list">Download price list</a>
             <a
               href="#contact"
@@ -60,12 +51,38 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             >
               Order on WhatsApp
             </a>
-            {settings.phone && <a href={`tel:${settings.phone.replace(/[^0-9+]/g, '')}`}>Call {settings.phone}</a>}
-            <a href={`mailto:${email}`}>{email}</a>
+            <a href="#shop" onClick={() => setCategory('all')}>Bulk orders</a>
+          </div>
+
+          {/* Contact */}
+          <div className="f-contact">
+            <h5>Contact</h5>
+            {settings.address && <p>{settings.address}</p>}
+            {settings.phone && telHref && (
+              <a href={telHref}>
+                <span className="f-k">Phone</span> {settings.phone}
+              </a>
+            )}
+            {settings.email && (
+              <a href={`mailto:${settings.email}`}>
+                <span className="f-k">Email</span> {settings.email}
+              </a>
+            )}
+            {waDigits && (
+              <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer">
+                <span className="f-k">WhatsApp</span> {settings.whatsapp || settings.phone}
+              </a>
+            )}
           </div>
         </div>
+
         <div className="f-bot">
-          <span>© {new Date().getFullYear()} {settings.brand_name}</span>
+          <span>© {new Date().getFullYear()} {settings.brand_name}. All rights reserved.</span>
+          <span className="f-legal">
+            {settings.fssai && <>FSSAI Lic. {settings.fssai}</>}
+            {settings.fssai && settings.gstin && <span className="f-sep">|</span>}
+            {settings.gstin && <>GSTIN {settings.gstin}</>}
+          </span>
         </div>
       </div>
     </footer>

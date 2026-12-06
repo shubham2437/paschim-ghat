@@ -82,6 +82,8 @@ export interface Product {
   /** Category display name, exactly as typed in the Sheet. */
   catName: string;
   art: ArtKind;
+  /** Photo from the Sheet (Image column URL, or a picture embedded in the Product Image column); undefined means use the illustration. */
+  image?: string;
   vars: ProductVariant[];
   /** Stable per-product seed for the illustration. */
   seed: number;

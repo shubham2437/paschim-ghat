@@ -1,5 +1,5 @@
 import 'server-only';
-import { getGrid, getWorkbookVersion } from '@/data/workbook.server';
+import { getGrid, getPictures, getWorkbookVersion } from '@/data/workbook.server';
 import type { ArtKind, Availability, CategoryDef, Product, ProductVariant } from '@/types/product';
 
 /**
@@ -42,6 +42,7 @@ const COLUMNS = {
   availability: ['availability'],
   show: ['show on website', 'show'],
   desc: ['short description', 'description'],
+  image: ['product image', 'image url', 'image link', 'image', 'photo', 'picture', 'img'],
 } as const;
 
 type ColumnKey = keyof typeof COLUMNS;
@@ -62,6 +63,12 @@ function slug(s: string): string {
 function num(v: string | undefined): number {
   const n = parseFloat((v ?? '').replace(/[^\d.-]/g, ''));
   return Number.isFinite(n) ? n : NaN;
+}
+
+/** Accepts only web or site-relative image addresses; anything else falls back to the illustration. */
+function safeImage(v: string): string | undefined {
+  const s = v.trim();
+  return /^(https?:\/\/|\/)[^\s"'<>]+$/i.test(s) ? s : undefined;
 }
 
 function hash(s: string): number {
@@ -184,7 +191,11 @@ interface Catalog {
   forVersion: number;
 }
 
-const globalForCatalog = globalThis as unknown as { __catalogue?: Catalog };
+const globalForCatalog = globalThis as unknown as {
+  __catalogue?: Catalog;
+  /** productId -> picture bytes taken from the Sheet's Product Image column. */
+  __productPictures?: Map<string, { type: string; data: Buffer }>;
+};
 
 async function buildCatalog(): Promise<Catalog> {
   const version = await getWorkbookVersion();
@@ -205,7 +216,20 @@ async function buildCatalog(): Promise<Catalog> {
       return i === undefined ? '' : (row[i] ?? '').trim();
     };
 
-    for (const row of grid.slice(header.index + 1)) {
+    // Pictures floating on the Products tab are matched to a product by their grid row.
+    const pictures = await getPictures(PRODUCTS_TAB);
+    const pictureStore = new Map<string, { type: string; data: Buffer }>();
+    globalForCatalog.__productPictures = pictureStore;
+    const attachPicture = (id: string, rowIdx: number): string | undefined => {
+      const pic =
+        cols.image === undefined ? undefined : pictures.find((p) => p.row === rowIdx && p.col === cols.image);
+      if (!pic) return undefined;
+      pictureStore.set(id, { type: pic.type, data: pic.data });
+      return `/api/product-image/${encodeURIComponent(id)}?v=${pic.data.length}`;
+    };
+
+    for (const [rowIdx, row] of grid.entries()) {
+      if (rowIdx <= header.index) continue;
       const name = cell(row, 'name');
       const price = Math.round(num(cell(row, 'price')));
       if (!name || !Number.isFinite(price) || price <= 0) continue;
@@ -233,6 +257,7 @@ async function buildCatalog(): Promise<Catalog> {
       const existing = byKey.get(key);
       if (existing) {
         existing.vars.push(variant);
+        if (!existing.image) existing.image = safeImage(cell(row, 'image')) ?? attachPicture(existing.id, rowIdx);
         continue;
       }
 
@@ -248,6 +273,7 @@ async function buildCatalog(): Promise<Catalog> {
         cat: slug(category) || 'other',
         catName: category,
         art: pickArt(name, alt, category),
+        image: safeImage(cell(row, 'image')) ?? attachPicture(id, rowIdx),
         vars: [variant],
         seed: hash(id),
         order: byKey.size,
@@ -308,6 +334,11 @@ export interface CatalogSnapshot {
   maxPrice: number;
   version: number;
   searchHay: (p: Product) => string;
+}
+
+/** Picture bytes for a product whose Sheet row had one. Call getCatalogSnapshot() first. */
+export function getProductPicture(id: string): { type: string; data: Buffer } | undefined {
+  return globalForCatalog.__productPictures?.get(id);
 }
 
 export async function getCatalogSnapshot(): Promise<CatalogSnapshot> {

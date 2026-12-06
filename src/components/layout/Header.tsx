@@ -12,6 +12,7 @@ import type { SiteSettings } from '@/types/site-content';
 export function Header({ settings }: { settings: SiteSettings }) {
   const toggleMobileNav = useUiStore((s) => s.toggleMobileNav);
   const openCart = useUiStore((s) => s.openCart);
+  const openWaModal = useUiStore((s) => s.openWaModal);
   const category = useCatalogFilterStore((s) => s.category);
   const setCategory = useCatalogFilterStore((s) => s.setCategory);
   const lines = useCartStore((s) => s.lines);
@@ -33,21 +34,38 @@ export function Header({ settings }: { settings: SiteSettings }) {
               </svg>
             </button>
             <a className="logo" href="#top">
-              <BrandLogo alt={`${settings.brand_name} logo`} priority />
-              <span className="logo-tx">
-                <b>{settings.brand_name}</b>
-                <small>{settings.brand_sub}</small>
-              </span>
+              <BrandLogo
+                alt={`${settings.brand_name} emblem`}
+                src="/pachimghat_semicircle_emblem.svg"
+                width={528}
+                height={336}
+                sizes="90px"
+                boxStyle={{ width: 90, aspectRatio: '528 / 336' }}
+              />
+              <BrandLogo
+                alt={`${settings.brand_name} logo`}
+                src="/pachimghat_wordmark_header.svg"
+                width={940}
+                height={235}
+              />
             </a>
             <SearchBar />
             <div className="hd-act">
-              <button className="iconbtn" aria-label={`Basket, ${cartCount} item${cartCount === 1 ? '' : 's'}`} onClick={openCart}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <button className="btn btn-primary btn-sm hd-wa" onClick={openWaModal}>
+                ✆ <span>Order on WhatsApp</span>
+              </button>
+              <button
+                className="hd-basket"
+                aria-label={`Basket, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
+                onClick={openCart}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                   <path d="M3 5h2.2l2.1 10.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6" />
                   <circle cx="10" cy="20" r="1.4" />
                   <circle cx="18" cy="20" r="1.4" />
                 </svg>
-                {cartCount > 0 && <span className="pill-count">{cartCount}</span>}
+                <span className="hd-basket-l">Basket</span>
+                <span className="hd-basket-n">{cartCount}</span>
               </button>
             </div>
           </div>
@@ -62,7 +80,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
                 {n.n}
               </a>
             ))}
-            <a href="#contact">Bulk orders</a>
+            <a href="#contact" className="nav-bulk">Bulk orders</a>
           </nav>
         </div>
       </header>

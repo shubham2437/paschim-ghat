@@ -1,19 +1,44 @@
 import Image from 'next/image';
 
-export function BrandLogo({ alt, size = 42, priority = false }: { alt: string; size?: number; priority?: boolean }) {
+/**
+ * Brand logo. Defaults to the wide wordmark SVG.
+ * Header and footer pass their own image, size and box style.
+ */
+export function BrandLogo({
+  alt,
+  src = '/pachimghat_wordmark_tagline.svg',
+  width = 1679,
+  height = 937,
+  sizes = '(max-width: 420px) 240px, 340px',
+  boxStyle,
+}: {
+  alt: string;
+  src?: string;
+  width?: number;
+  height?: number;
+  sizes?: string;
+  boxStyle?: React.CSSProperties;
+}) {
   return (
     <span
       className="logo-mk"
-      style={{ background: 'none', boxShadow: 'none', overflow: 'hidden', borderRadius: '50%' }}
+      style={{
+        background: 'none',
+        boxShadow: 'none',
+        overflow: 'hidden',
+        borderRadius: 0,
+        ...boxStyle,
+      }}
     >
       <Image
-        src="/logo.png"
+        src={src}
         alt={alt}
-        width={size}
-        height={size}
-        priority={priority}
-        loading={priority ? undefined : 'lazy'}
-        style={{ objectFit: 'cover', width: '100%', height: '100%', borderRadius: '50%' }}
+        width={width}
+        height={height}
+        sizes={sizes}
+        quality={100}
+        priority
+        style={{ objectFit: 'contain', width: '100%', height: '100%', borderRadius: 0 }}
       />
     </span>
   );

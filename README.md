@@ -223,3 +223,11 @@ How the storefront keeps usage down:
 
 If traffic grows past the free limit, move to **Workers Paid** (about US$5/month,
 10 million requests/month included) rather than trimming features.
+
+## Product photos
+
+Add a **Product Image** column to the Products tab. Each cell can hold either
+an `https://…` / site-relative URL, or a picture inserted into that cell
+(Insert → Image). Embedded pictures are served by `/api/product-image/[id]`.
+Rows with no photo keep the generated illustration. Photo URLs from any HTTPS
+host are allowed by the CSP (`img-src`).

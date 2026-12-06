@@ -32,12 +32,12 @@ const DEFAULT_SETTINGS: SiteSettings = {
   hero_badge: '',
   free_shipping_above: 0,
   delivery_fee: 0,
-  phone: process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? '',
+  phone: process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? '8667411932',
   whatsapp: '',
-  email: '',
+  email: 'pachimghat@gmail.com',
   fssai: '',
   gstin: '',
-  address: '',
+  address: '5/376A, South Vavanoor Post, Koottanad, Palakkad District, Kerala 679533',
 };
 
 const globalForSite = globalThis as unknown as {
@@ -57,7 +57,8 @@ export async function getSiteConfig(): Promise<SiteConfig> {
   const settingsMap: Record<string, string> = {};
   for (const r of settingsRows) {
     const key = str(r.key);
-    if (key && key in DEFAULT_SETTINGS) settingsMap[key] = str(r.value);
+    // A blank Sheet cell keeps the built-in default instead of erasing it.
+    if (key && key in DEFAULT_SETTINGS && str(r.value).trim()) settingsMap[key] = str(r.value);
   }
   const settings: SiteSettings = {
     ...DEFAULT_SETTINGS,

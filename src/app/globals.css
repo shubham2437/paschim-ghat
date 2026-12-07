@@ -391,16 +391,12 @@ footer a:hover{color:#F3E7CE}
 @media(max-width:1100px){.hd-price{display:none}}
 @media(max-width:900px){.util .util-msg{display:none}.util .rt{width:100%;justify-content:space-between}}
 @media(max-width:760px){.hd-wa span{display:none}.hd-basket-l{display:none}.hd-wa{padding:9px 12px}.hd{gap:12px}}
-/* Mobile: keep burger, logo, WhatsApp and basket on ONE row; search drops below. */
+/* Mobile: row 1 = burger + logo; row 2 = WhatsApp (left) and basket (right), spread edge to edge. */
 @media(max-width:760px){
-  .hd{gap:8px;padding:8px 0}
-  .logo{flex:1 1 0;min-width:0;gap:6px}
-  .logo .logo-mk:first-child{width:clamp(44px,13vw,56px)!important;flex:0 0 auto}
-  .logo .logo-mk:last-child{width:auto!important;aspect-ratio:940/235;flex:1 1 0;min-width:0;max-width:150px}
-  .hd-act{gap:6px;flex:0 0 auto}
-  .hd-wa{width:40px;height:40px;padding:0;font-size:16px;border-radius:12px}
-  .hd-basket{height:40px;padding:0 10px;gap:6px}
-  .burger{flex:0 0 auto;width:38px}
+  .hd-act{flex:1 1 100%;margin-left:0;justify-content:space-between;gap:8px}
+  .hd-wa span,.hd-basket-l{display:inline}
+  .hd-wa{padding:9px 16px}
+  .hd-basket{padding:8px 14px}
 }
 
 /* ---------- contact band: light theme ---------- */

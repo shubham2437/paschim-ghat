@@ -391,6 +391,13 @@ footer a:hover{color:#F3E7CE}
 @media(max-width:1100px){.hd-price{display:none}}
 @media(max-width:900px){.util .util-msg{display:none}.util .rt{width:100%;justify-content:space-between}}
 @media(max-width:760px){.hd-wa span{display:none}.hd-basket-l{display:none}.hd-wa{padding:9px 12px}.hd{gap:12px}}
+/* Mobile: row 1 = burger + logo; row 2 = WhatsApp (left) and basket (right), spread edge to edge. */
+@media(max-width:760px){
+  .hd-act{flex:1 1 100%;margin-left:0;justify-content:space-between;gap:8px}
+  .hd-wa span,.hd-basket-l{display:inline}
+  .hd-wa{padding:9px 16px}
+  .hd-basket{padding:8px 14px}
+}
 
 /* ---------- contact band: light theme ---------- */
 .band{background:var(--cream-2);color:var(--ink);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}

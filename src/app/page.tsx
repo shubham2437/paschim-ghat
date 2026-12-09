@@ -1,12 +1,13 @@
 import { getPublicSiteConfig } from '@/data/site-content.server';
 import { getCatalogSnapshot } from '@/data/catalog.server';
 import { StoreApp } from '@/features/home/StoreApp';
-import { getSiteUrl, jsonLd, seoKeywords } from '@/lib/seo';
+import { BRAND_ALIASES, getSiteUrl, jsonLd, seoKeywords } from '@/lib/seo';
+import { SeoContent, SEO_FAQ } from '@/features/home/components/SeoContent';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [initialSiteConfig, { products }] = await Promise.all([getPublicSiteConfig(), getCatalogSnapshot()]);
+  const [initialSiteConfig, { products, categories }] = await Promise.all([getPublicSiteConfig(), getCatalogSnapshot()]);
   const { settings } = initialSiteConfig;
   const site = getSiteUrl();
 
@@ -14,10 +15,27 @@ export default async function HomePage() {
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebSite',
+        '@id': `${site}/#website`,
+        url: `${site}/`,
+        name: 'Paschim Ghat',
+        alternateName: BRAND_ALIASES,
+        inLanguage: 'en-IN',
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: SEO_FAQ.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+      {
         '@type': 'Store',
         '@id': `${site}/#store`,
         name: settings.brand_name,
-        description: settings.brand_sub,
+        alternateName: BRAND_ALIASES,
+        description: `Paschim Ghat (${settings.brand_name}) sells dry fruits, nuts, Kerala spices, tea, coffee and oils online from Koottanad, Palakkad.`,
         url: `${site}/`,
         logo: `${site}/logo.png`,
         image: `${site}/logo.png`,
@@ -64,6 +82,7 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structured) }} />
       <StoreApp initialSiteConfig={initialSiteConfig} />
+      <SeoContent brand={settings.brand_name} categories={categories} products={products} />
     </>
   );
 }

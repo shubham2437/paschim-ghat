@@ -42,8 +42,11 @@ function describe(categoryNames: string[]): string {
 export async function generateMetadata(): Promise<Metadata> {
   const [{ settings }, { categories }] = await Promise.all([getPublicSiteConfig(), getCatalogSnapshot()]);
   const names = categories.map((c) => c.n);
-  const title = `${settings.brand_name} — ${names.slice(0, 4).join(', ') || settings.brand_sub}`;
-  const description = settings.hero_lead || describe(names);
+  // Lead with the spelling people search for ("Paschim Ghat") plus the money keywords.
+  const title = `Paschim Ghat (${settings.brand_name}) — Dry Fruits, Nuts & Kerala Spices Online`;
+  const description =
+    `Buy dry fruits, nuts, Kerala spices, tea and coffee online from Paschim Ghat (${settings.brand_name}), Koottanad, Palakkad. ` +
+    `${settings.hero_lead || describe(names)} Retail and bulk orders, order on WhatsApp.`;
   const logo = { url: '/logo.png', alt: `${settings.brand_name} logo` };
   return {
     metadataBase: new URL(getSiteUrl()),

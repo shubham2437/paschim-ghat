@@ -62,6 +62,17 @@ const PRODUCT_KEYWORDS: Array<[string, string]> = [
 
 /** Generic buyer-intent searches (what shoppers type), never competitor brand names. */
 const SEARCH_INTENT_KEYWORDS = [
+  // Brand + spelling variants people actually type
+  'Paschim Ghat dry fruits',
+  'Paschimghat dry fruits',
+  'Pachimghat dry fruits',
+  'Pachim Ghat dry fruits',
+  'Paschim Ghat',
+  'Paschimghat',
+  'Pachimghat',
+  'Paschim Ghat dry fruits online',
+  'Paschim Ghat spices',
+  'Paschim Ghat Koottanad',
   'buy dry fruits online India',
   'buy nuts online India',
   'dry fruits online',
@@ -104,3 +115,6 @@ export function seoKeywords(extra: string[] = []): string[] {
       return true;
     });
 }
+
+/** Spellings of the brand that shoppers type; fed to schema.org alternateName. */
+export const BRAND_ALIASES = ['Paschim Ghat', 'Paschimghat', 'Pachim Ghat', 'Pachimghat', 'Paschim Ghat Dry Fruits'];

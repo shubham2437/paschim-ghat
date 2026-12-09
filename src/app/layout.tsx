@@ -42,10 +42,9 @@ function describe(categoryNames: string[]): string {
 export async function generateMetadata(): Promise<Metadata> {
   const [{ settings }, { categories }] = await Promise.all([getPublicSiteConfig(), getCatalogSnapshot()]);
   const names = categories.map((c) => c.n);
-  // Lead with the spelling people search for ("Paschim Ghat") plus the money keywords.
-  const title = `Paschim Ghat (${settings.brand_name}) — Dry Fruits, Nuts & Kerala Spices Online`;
+    const title = `${settings.brand_name} — Dry Fruits, Nuts & Kerala Spices from the Western Ghats`;
   const description =
-    `Buy dry fruits, nuts, Kerala spices, tea and coffee online from Paschim Ghat (${settings.brand_name}), Koottanad, Palakkad. ` +
+    `Buy dry fruits, nuts, Kerala spices, tea and coffee online from ${settings.brand_name} (also written Paschim Ghat), a Kerala store in Koottanad, Palakkad. ` +
     `${settings.hero_lead || describe(names)} Retail and bulk orders, order on WhatsApp.`;
   const logo = { url: '/logo.png', alt: `${settings.brand_name} logo` };
   return {

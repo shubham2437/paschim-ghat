@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useCatalogData } from '@/features/catalog/hooks/useCatalogData';
+import { useSemanticIds } from '@/features/catalog/hooks/useSemanticIds';
 import { filterAndSortProducts } from '@/features/catalog/filter-products';
 import { useCatalogFilterStore } from '@/features/catalog/store/catalog-filter-store';
 import { useUiStore } from '@/components/ui/ui-store';
@@ -16,6 +17,7 @@ export function SearchBar() {
   const setCategory = useCatalogFilterStore((s) => s.setCategory);
   const openProduct = useUiStore((s) => s.openProduct);
 
+  const semanticIds = useSemanticIds(input);
   const hits = useMemo(() => {
     if (!data || input.trim().length < 2) return [];
     return filterAndSortProducts(data.products, {
@@ -23,8 +25,9 @@ export function SearchBar() {
       maxPrice: null,
       sort: 'featured',
       query: input,
+      semanticIds,
     }).slice(0, 6);
-  }, [data, input]);
+  }, [data, input, semanticIds]);
 
   // Placeholder suggestions come from the live list, not a hardcoded menu.
   const examples = (data?.products ?? []).slice(0, 3).map((p) => p.name.toLowerCase());

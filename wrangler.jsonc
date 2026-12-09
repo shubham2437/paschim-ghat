@@ -11,6 +11,8 @@
   // Keep variables set in the Cloudflare dashboard (Settings → Variables and
   // Secrets) instead of wiping them on every deploy from GitHub.
   "keep_vars": true,
+  // Workers AI: embeddings for meaning-based product search (/api/search).
+  "ai": { "binding": "AI" },
   // Rate limits shared across all of Cloudflare's network, per client IP.
   // namespace_id is any number unique within this Cloudflare account.
   // period must be 10 or 60 (seconds).

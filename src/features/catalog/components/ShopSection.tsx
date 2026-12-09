@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useCatalogData } from '@/features/catalog/hooks/useCatalogData';
 import { useCatalogFilterStore, type SortKey } from '@/features/catalog/store/catalog-filter-store';
+import { useSemanticIds } from '@/features/catalog/hooks/useSemanticIds';
 import { filterAndSortProducts } from '@/features/catalog/filter-products';
 import { Filters } from '@/features/catalog/components/Filters';
 import { ProductGrid } from '@/features/catalog/components/ProductGrid';
@@ -16,10 +17,11 @@ export function ShopSection() {
   // A category picked earlier can disappear from the Sheet while the page is open.
   const activeCategory = category === 'all' || data?.categories.some((c) => c.k === category) ? category : 'all';
 
+  const semanticIds = useSemanticIds(query);
   const products = useMemo(() => {
     if (!data) return [];
-    return filterAndSortProducts(data.products, { category: activeCategory, maxPrice, sort, query });
-  }, [data, activeCategory, maxPrice, sort, query]);
+    return filterAndSortProducts(data.products, { category: activeCategory, maxPrice, sort, query, semanticIds });
+  }, [data, activeCategory, maxPrice, sort, query, semanticIds]);
 
   const categoryName = data?.categories.find((c) => c.k === activeCategory)?.n;
 

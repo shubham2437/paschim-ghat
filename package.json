@@ -4,7 +4,7 @@
   "description": "Test Kirana — premium dry fruits, nuts & masalas storefront (Next.js App Router, BFF architecture)",
   "private": true,
   "engines": {
-    "node": ">=18.18"
+    "node": "^20.19.0 || ^22.12.0 || >=23"
   },
   "scripts": {
     "dev": "next dev",

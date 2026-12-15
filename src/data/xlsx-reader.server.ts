@@ -1,6 +1,7 @@
 import 'server-only';
 import { inflateRawSync } from 'node:zlib';
 import path from 'node:path';
+import { decodeXmlEntities, extractTags, parseSheetRows } from './sheet-rows';
 
 /**
  * A tiny, dependency-free .xlsx (OOXML) reader, purpose-built for reading
@@ -63,24 +64,7 @@ function readZip(buf: Buffer): Map<string, Buffer> {
   return out;
 }
 
-function decodeXmlEntities(s: string): string {
-  return s
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
-    .replace(/&amp;/g, '&');
-}
 
-function extractTags(xml: string, tag: string): string[] {
-  const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>|<${tag}(?:\\s[^>]*)?/>`, 'g');
-  const out: string[] = [];
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(xml))) out.push(m[1] ?? '');
-  return out;
-}
 
 function parseSharedStrings(xml: string | undefined): string[] {
   if (!xml) return [];
@@ -91,50 +75,7 @@ function parseSharedStrings(xml: string | undefined): string[] {
   });
 }
 
-function colLettersToIndex(ref: string): number {
-  const letters = ref.match(/^[A-Z]+/)?.[0] ?? 'A';
-  let idx = 0;
-  for (const ch of letters) idx = idx * 26 + (ch.charCodeAt(0) - 64);
-  return idx - 1;
-}
 
-function parseSheetRows(xml: string, sharedStrings: string[]): string[][] {
-  const rowBlocks = xml.match(/<row\b[^>]*>[\s\S]*?<\/row>|<row\b[^>]*\/>/g) ?? [];
-  const rows: string[][] = [];
-
-  for (const rowXml of rowBlocks) {
-    const cellMatches = rowXml.match(/<c\b[^>]*(?:\/>|>[\s\S]*?<\/c>)/g) ?? [];
-    const row: string[] = [];
-
-    for (const cellXml of cellMatches) {
-      const refMatch = cellXml.match(/r="([A-Z]+\d+)"/);
-      const idx = refMatch?.[1] ? colLettersToIndex(refMatch[1]) : row.length;
-      const typeMatch = cellXml.match(/\st="([^"]+)"/);
-      const type = typeMatch?.[1];
-
-      let value = '';
-      const inlineMatch = cellXml.match(/<is>([\s\S]*?)<\/is>/);
-      if (inlineMatch?.[1] !== undefined) {
-        const texts = extractTags(inlineMatch[1], 't');
-        value = decodeXmlEntities(texts.join(''));
-      } else {
-        const vMatch = cellXml.match(/<v>([\s\S]*?)<\/v>/);
-        const raw = vMatch?.[1] ?? '';
-        if (type === 's') {
-          const strIdx = parseInt(raw, 10);
-          value = sharedStrings[strIdx] ?? '';
-        } else if (type === 'b') {
-          value = raw === '1' ? 'yes' : 'no';
-        } else {
-          value = decodeXmlEntities(raw);
-        }
-      }
-      row[idx] = value;
-    }
-    rows.push(row);
-  }
-  return rows;
-}
 
 /** A picture placed on a sheet, anchored to a 0-based grid row and column. */
 export interface SheetPicture {

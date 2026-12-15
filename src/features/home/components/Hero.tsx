@@ -1,11 +1,9 @@
 'use client';
 
 import { Fragment } from 'react';
-import { ProductArt } from '@/features/catalog/components/ProductArt';
 import { useSiteConfig } from '@/features/catalog/hooks/useSiteConfig';
 import { useCatalogData } from '@/features/catalog/hooks/useCatalogData';
 import { useUiStore } from '@/components/ui/ui-store';
-import type { ArtKind } from '@/types/product';
 
 /** Renders `*word*` segments as gold italic <em>, everything else as plain text. */
 function withEmphasis(text: string) {
@@ -20,8 +18,6 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-const FALLBACK_ART: ArtKind[] = ['cardamom', 'pepper', 'tea'];
-
 export function Hero() {
   const { data: site } = useSiteConfig();
   const { data: catalog } = useCatalogData();
@@ -35,9 +31,6 @@ export function Hero() {
     (categories.length
       ? `${joinNames(categories.map((c) => c.n))} — pick your pack size and order on WhatsApp.`
       : 'Pick your pack size and order on WhatsApp.');
-
-  // Three distinct illustrations taken from the live categories.
-  const kinds = [...new Set([...categories.map((c) => c.art), ...FALLBACK_ART])].slice(0, 3) as ArtKind[];
 
   return (
     <div className="hero" id="top">
@@ -69,9 +62,6 @@ export function Hero() {
           )}
         </div>
         <div className="hero-art" aria-hidden="true">
-          <div className="fl f1"><ProductArt kind={kinds[0]!} seed={31} w={460} h={320} priority /></div>
-          <div className="fl f2"><ProductArt kind={kinds[1]!} seed={77} w={420} h={300} eager /></div>
-          <div className="fl f3"><ProductArt kind={kinds[2]!} seed={53} w={420} h={300} eager /></div>
           {s?.hero_badge && <span className="hero-badge">{s.hero_badge}</span>}
         </div>
       </div>

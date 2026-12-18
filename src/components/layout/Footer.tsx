@@ -77,11 +77,13 @@ export function Footer({ settings }: { settings: SiteSettings }) {
         </div>
 
         <div className="f-bot">
-          <span>© {new Date().getFullYear()} {settings.brand_name}. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {settings.brand_name}. {settings.rights_text}</span>
           <span className="f-legal">
-            {settings.fssai && <>FSSAI Lic. {settings.fssai}</>}
-            {settings.fssai && settings.gstin && <span className="f-sep">|</span>}
-            {settings.gstin && <>GSTIN {settings.gstin}</>}
+            FSSAI Lic. {settings.fssai || '—'}
+            <span className="f-sep">|</span>
+            Licence {settings.licence || '—'}
+            <span className="f-sep">|</span>
+            GSTIN {settings.gstin || '—'}
           </span>
         </div>
       </div>

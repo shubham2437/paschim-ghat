@@ -66,7 +66,7 @@ Add any of these to the same Sheet to override the built-in defaults:
 
 - `Settings` — columns `key`, `value`. Keys: `brand_name`, `brand_sub`,
   `hero_line1`, `hero_line2`, `hero_lead`, `hero_badge`, `phone`, `whatsapp`,
-  `email`, `fssai`, `gstin`, `address`, `free_shipping_above`, `delivery_fee`.
+  `email`, `fssai`, `licence`, `gstin`, `rights_text`, `address`, `free_shipping_above`, `delivery_fee`.
 - `Offers` — column `text`; each row is a line in the top ticker.
 - `Coupons` — columns `code`, `type` (`pct` | `flat` | `ship`), `value`, `label`.
 

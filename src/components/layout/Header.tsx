@@ -52,7 +52,10 @@ export function Header({ settings }: { settings: SiteSettings }) {
             <SearchBar />
             <div className="hd-act">
               <button className="btn btn-primary btn-sm hd-wa" onClick={openWaModal}>
-                ✆ <span>Order on WhatsApp</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.3 15l-.3-.18-3.13.82.84-3.05-.2-.32A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.07-.75.35-.26.28-1 1-1 2.4s1.03 2.8 1.17 3c.15.2 2 3.2 4.9 4.35 2.4.95 2.9.76 3.4.7.52-.05 1.68-.69 1.92-1.35.23-.67.23-1.24.16-1.36-.07-.12-.26-.2-.55-.34s-1.68-.83-1.94-.92c-.26-.1-.45-.14-.64.14-.19.29-.73.92-.9 1.1-.16.2-.33.22-.62.07-.28-.14-1.2-.44-2.28-1.4-.85-.76-1.42-1.7-1.58-1.98-.17-.29-.02-.44.12-.58.13-.13.29-.34.43-.5.14-.17.19-.29.28-.48.1-.2.05-.36-.02-.5-.07-.15-.64-1.56-.88-2.13-.23-.55-.47-.48-.64-.49z"/>
+                </svg>{' '}
+                <span>Order on WhatsApp</span>
               </button>
               <button
                 className="hd-basket"

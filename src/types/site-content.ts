@@ -19,8 +19,12 @@ export interface SiteSettings {
   whatsapp: string;
   email: string;
   fssai: string;
+  /** Trade / shop licence number, shown beside FSSAI and GSTIN. */
+  licence: string;
   gstin: string;
   address: string;
+  /** Text after "© year brand." in the footer, e.g. "All Rights Reserved." */
+  rights_text: string;
 }
 
 export interface CouponDef {

@@ -407,3 +407,18 @@ footer a:hover{color:#F3E7CE}
 .band-in p{color:var(--ink-2)}
 .band .btn-ghost{border-color:var(--forest);color:var(--forest);background:var(--paper)}
 .band .btn-ghost:hover{background:var(--forest);color:#F3E7CE}
+
+/* ---------- licence marquee (utility bar) ---------- */
+.legal-marquee{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;font-size:12px;color:#B9AE97}
+.legal-track{display:inline-flex;width:max-content;animation:legal-travel 28s linear infinite}
+.legal-track>span{display:inline-flex;gap:28px;padding-right:28px}
+.legal-marquee:hover .legal-track{animation-play-state:paused}
+@keyframes legal-travel{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.legal-track{animation:none}}
+@media(min-width:901px){.util-in{flex-wrap:nowrap}}
+@media(max-width:900px){.legal-marquee{flex:1 1 100%;order:-1}}
+@media(max-width:760px){
+  .hd-act{width:100%;justify-content:space-between}
+  .hd-wa{border-radius:999px;flex:0 0 auto}
+  .hd-basket{flex-shrink:0}
+}

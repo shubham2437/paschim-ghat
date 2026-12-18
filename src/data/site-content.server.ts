@@ -18,6 +18,16 @@ function str(v: string | undefined): string {
   return v ?? '';
 }
 
+/** Sheet numbers can come back as 8.667411932E9; turn them into plain digits. */
+function plainNumber(v: string): string {
+  const t = v.trim();
+  if (/^[+-]?\d+(\.\d+)?[eE][+-]?\d+$/.test(t)) {
+    const n = Number(t);
+    if (Number.isFinite(n)) return BigInt(Math.round(n)).toString();
+  }
+  return t;
+}
+
 function num(v: string | undefined, fallback = 0): number {
   const n = parseFloat(str(v).replace(/[^\d.-]/g, ''));
   return Number.isFinite(n) ? n : fallback;
@@ -32,12 +42,14 @@ const DEFAULT_SETTINGS: SiteSettings = {
   hero_badge: '',
   free_shipping_above: 0,
   delivery_fee: 0,
-  phone: process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? '8667411932',
+  phone: '',
   whatsapp: '',
   email: 'pachimghat@gmail.com',
   fssai: '',
+  licence: '',
   gstin: '',
   address: '5/376A, South Vavanoor Post, Koottanad, Palakkad District, Kerala 679533',
+  rights_text: 'All Rights Reserved.',
 };
 
 const globalForSite = globalThis as unknown as {
@@ -63,6 +75,8 @@ export async function getSiteConfig(): Promise<SiteConfig> {
   const settings: SiteSettings = {
     ...DEFAULT_SETTINGS,
     ...settingsMap,
+    phone: plainNumber(settingsMap.phone ?? DEFAULT_SETTINGS.phone),
+    whatsapp: plainNumber(settingsMap.whatsapp ?? DEFAULT_SETTINGS.whatsapp),
     free_shipping_above: Math.max(0, num(settingsMap.free_shipping_above, DEFAULT_SETTINGS.free_shipping_above)),
     delivery_fee: Math.max(0, num(settingsMap.delivery_fee, DEFAULT_SETTINGS.delivery_fee)),
   };
